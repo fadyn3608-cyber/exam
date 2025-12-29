@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>امتحان المقالي المالية</title>
+    <style>
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+            border-right: 5px solid #667eea;
+        }
+        
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            background: #fff;
+            transition: all 0.3s;
+        }
+        
+        .question:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .question-number {
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .options {
+            margin-right: 15px;
+        }
+        
+        .option {
+            margin-bottom: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .option.selected {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        
+        .option input {
+            transform: scale(1.3);
+            cursor: pointer;
+        }
+        
+        .submit-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 40px auto;
+            padding: 18px;
+            background: linear-gradient(to right, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .result {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .score {
+            font-size: 60px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+        
+        .percentage {
+            font-size: 24px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .time {
+            color: #777;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .question {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏛️ امتحان المقالي المالية</h1>
+        
+        <div class="info-box">
+            <h3>⚠️ ملاحظة مهمة</h3>
+            <p>• الامتحان مجهول تمامًا، لا يطلب أي بيانات شخصية</p>
+            <p>• سيتم حفظ النتيجة فقط في قاعدة البيانات</p>
+            <p>• النتائج تظهر للمشرف فقط ولا تظهر لك</p>
+            <p>• اضغط على الإجابة الصحيحة ثم سلم الامتحان</p>
+        </div>
+        
+        <form id="examForm">
+            <!-- الأسئلة سيتم إضافتها جافاسكريبت -->
+            <div id="questionsContainer"></div>
+            
+            <button type="button" class="submit-btn" onclick="submitExam()">
+                ✅ تسليم الامتحان
+            </button>
+        </form>
+        
+        <div class="result" id="resultSection">
+            <h2>✅ تم تسليم الامتحان بنجاح</h2>
+            <div class="score" id="finalScore">0/10</div>
+            <div class="percentage" id="percentage">0%</div>
+            <p>شكرًا لك على المشاركة في الامتحان</p>
+            <p class="time" id="completionTime"></p>
+        </div>
+    </div>
+
+    <script>
+        // الأسئلة والإجابات الصحيحة
+        const examQuestions = [
+            {
+                id: 1,
+                question: "ما هي إحدى خصائص المالية العامة في الدول النامية؟",
+                options: [
+                    { id: "a", text: "ارتفاع نسبة الضرائب المباشرة" },
+                    { id: "b", text: "انخفاض نسبة الاقتطاع الضريبي بسبب انخفاض نصيب الفرد من الدخل القومي" },
+                    { id: "c", text: "اعتماد كبير على ضرائب الدخل ورأس المال" },
+                    { id: "d", text: "ارتفاع كفاءة الجهاز الإداري" }
+                ],
+                correct: "b"
+            },
+            {
+                id: 2,
+                question: "ما هو أحد أهداف المالية العامة في الدول النامية؟",
+                options: [
+                    { id: "a", text: "زيادة الاستهلاك الكمالي" },
+                    { id: "b", text: "توجيه النفقات العامة نحو الاستثمار في رأس المال الاجتماعي" },
+                    { id: "c", text: "تقليل المدخرات الإجبارية" },
+                    { id: "d", text: "تخفيض الضرائب على المنتجات الكمالية" }
+                ],
+                correct: "b"
+            },
+            {
+                id: 3,
+                question: "ما هي إحدى خصائص الضريبة؟",
+                options: [
+                    { id: "a", text: "تدفع اختيارياً" },
+                    { id: "b", text: "لها مقابل معين" },
+                    { id: "c", text: "تدفع جبراً" },
+                    { id: "d", text: "قابلة للاسترداد كالقرض" }
+                ],
+                correct: "c"
+            },
+            {
+                id: 4,
+                question: "ما الفرق الأساسي بين الرسم والضريبة؟",
+                options: [
+                    { id: "a", text: "الرسم إجباري والضريبة اختياري" },
+                    { id: "b", text: "الرسم يدفع مقابل خدمة خاصة، والضريبة تدفع بدون مقابل" },
+                    { id: "c", text: "الرسم يهدف فقط لأهداف اجتماعية" },
+                    { id: "d", text: "الضريبة تفرض بدون قانون" }
+                ],
+                correct: "b"
+            },
+            {
+                id: 5,
+                question: "ما هو أحد آثار الضرائب على الاقتصاد القومي؟",
+                options: [
+                    { id: "a", text: "زيادة الاستهلاك دائمًا" },
+                    { id: "b", text: "نقص مكونات الدخل من استهلاك وادخار" },
+                    { id: "c", text: "زيادة الأسعار دائمًا" },
+                    { id: "d", text: "لا تؤثر على الإنتاج" }
+                ],
+                correct: "b"
+            },
+            {
+                id: 6,
+                question: "ما هي الموازنة العامة؟",
+                options: [
+                    { id: "a", text: "حساب الموجودات والمطلوبات في تاريخ معين" },
+                    { id: "b", text: "وثيقة تتضمن تقدير نفقات الدولة وإيراداتها لفترة مستقبلية" },
+                    { id: "c", text: "بيان النفقات والإيرادات الفعلية لفترة ماضية" },
+                    { id: "d", text: "كشف حسابي للنقد الأجنبي فقط" }
+                ],
+                correct: "b"
+            },
+            {
+                id: 7,
+                question: "ما الفرق بين الموازنة العامة والحساب الختامي؟",
+                options: [
+                    { id: "a", text: "الحساب الختامي تقدير مستقبلي" },
+                    { id: "b", text: "الموازنة العامة تتعلق بنفقات وإيرادات فعلية ماضية" },
+                    { id: "c", text: "الحساب الختامي بيان فعلي لفترة ماضية، والموازنة العامة تقدير مستقبلي" },
+                    { id: "d", text: "لا فرق بينهما" }
+                ],
+                correct: "c"
+            },
+            {
+                id: 8,
+                question: "ما هو أحد أهداف الموازنة العامة؟",
+                options: [
+                    { id: "a", text: "تحقيق الربح المالي" },
+                    { id: "b", text: "إعادة توزيع الدخل القومي عبر الضرائب التصاعدية" },
+                    { id: "c", text: "زيادة العجز المالي" },
+                    { id: "d", text: "تقليل الإنفاق على الخدمات الاجتماعية" }
+                ],
+                correct: "b"
+            },
+            {
+                id: 9,
+                question: "كيف تختلف المالية العامة عن المالية الخاصة من حيث الهدف؟",
+                options: [
+                    { id: "a", text: "المالية العامة تهدف للربح" },
+                    { id: "b", text: "المالية الخاصة تهدف لإشباع الحاجات العامة" },
+                    { id: "c", text: "المالية العامة تهدف لقيام المرافق العامة وليس الربح" },
+                    { id: "d", text: "لا يوجد اختلاف في الهدف" }
+                ],
+                correct: "c"
+            },
+            {
+                id: 10,
+                question: "ما أثر النفقات العامة على المستوى العام للأسعار؟",
+                options: [
+                    { id: "a", text: "تؤدي دائماً إلى انخفاض الأسعار" },
+                    { id: "b", text: "لا تؤثر على الأسعار" },
+                    { id: "c", text: "قد تؤدي إلى زيادة الأسعار بسبب زيادة الطلب" },
+                    { id: "d", text: "تؤدي دائماً إلى التضخم" }
+                ],
+                correct: "c"
+            }
+        ];
+
+        // توليد ID فريد لكل طالب (مجهول)
+        const studentId = 'student_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        let startTime;
+        let answers = {};
+
+        // عرض الأسئلة
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+            
+            examQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                let optionsHtml = '';
+                q.options.forEach(opt => {
+                    optionsHtml += `
+                        <div class="option" onclick="selectOption(${q.id}, '${opt.id}')">
+                            <input type="radio" name="q${q.id}" value="${opt.id}" id="q${q.id}_${opt.id}">
+                            <label for="q${q.id}_${opt.id}">${opt.text}</label>
+                        </div>
+                    `;
+                });
+                
+                questionDiv.innerHTML = `
+                    <h3><span class="question-number">${q.id}</span> ${q.question}</h3>
+                    <div class="options">${optionsHtml}</div>
+                `;
+                
+                container.appendChild(questionDiv);
+            });
+        }
+
+        // اختيار إجابة
+        function selectOption(questionId, optionId) {
+            // إزالة التحديد من جميع الخيارات في هذا السؤال
+            const questionElement = document.querySelector(`input[name="q${questionId}"]`).closest('.question');
+            questionElement.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // إضافة التحديد للخيار المختار
+            const selectedOption = document.querySelector(`#q${questionId}_${optionId}`).closest('.option');
+            selectedOption.classList.add('selected');
+            
+            // تحديث الإجابة المختارة
+            document.querySelector(`#q${questionId}_${optionId}`).checked = true;
+            answers[questionId] = optionId;
+        }
+
+        // حساب النتيجة
+        function calculateScore() {
+            let score = 0;
+            examQuestions.forEach(q => {
+                if (answers[q.id] && answers[q.id] === q.correct) {
+                    score++;
+                }
+            });
+            return score;
+        }
+
+        // حفظ النتيجة في قاعدة البيانات (محاكاة باستخدام localStorage)
+        function saveResultToDatabase(score) {
+            const resultData = {
+                studentId: studentId,
+                score: score,
+                totalQuestions: examQuestions.length,
+                percentage: Math.round((score / examQuestions.length) * 100),
+                timestamp: new Date().toISOString(),
+                timeTaken: Math.floor((Date.now() - startTime) / 1000),
+                answers: answers
+            };
+            
+            // محاكاة حفظ في قاعدة بيانات
+            const allResults = JSON.parse(localStorage.getItem('anonymousExamResults') || '[]');
+            allResults.push(resultData);
+            localStorage.setItem('anonymousExamResults', JSON.stringify(allResults));
+            
+            // محاكاة إرسال للسيرفر (في التطبيق الحقيقي هنا ترسل للخادم)
+            console.log('تم حفظ النتيجة:', resultData);
+            
+            return true;
+        }
+
+        // تسليم الامتحان
+        function submitExam() {
+            // التحقق من إجابة جميع الأسئلة
+            const answeredQuestions = Object.keys(answers).length;
+            if (answeredQuestions < examQuestions.length) {
+                if (!confirm(`لقد أجبت على ${answeredQuestions} من ${examQuestions.length} سؤال فقط. هل تريد التسليم؟`)) {
+                    return;
+                }
+            }
+            
+            // حساب النتيجة
+            const score = calculateScore();
+            const percentage = Math.round((score / examQuestions.length) * 100);
+            
+            // حفظ النتيجة
+            saveResultToDatabase(score);
+            
+            // عرض النتيجة
+            document.getElementById('finalScore').textContent = `${score}/${examQuestions.length}`;
+            document.getElementById('percentage').textContent = `${percentage}%`;
+            
+            // حساب الوقت المستغرق
+            const timeTaken = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(timeTaken / 60);
+            const seconds = timeTaken % 60;
+            document.getElementById('completionTime').textContent = 
+                `الوقت المستغرق: ${minutes} دقيقة و ${seconds} ثانية`;
+            
+            // إخفاء النموذج وإظهار النتيجة
+            document.getElementById('examForm').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+            
+            // التمرير إلى النتيجة
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+            
+            // رسالة للمستخدم
+            alert('تم تسليم امتحانك بنجاح. النتيجة محفوظة في قاعدة البيانات.');
+        }
+
+        // تهيئة الامتحان
+        function initExam() {
+            startTime = Date.now();
+            renderQuestions();
+            
+            // حفظ زيارة الطالب (لحساب عدد الممتحنين)
+            const visitors = JSON.parse(localStorage.getItem('examVisitors') || '[]');
+            visitors.push({
+                studentId: studentId,
+                visitTime: new Date().toISOString()
+            });
+            localStorage.setItem('examVisitors', JSON.stringify(visitors));
+        }
+
+        // بدء الامتحان عند تحميل الصفحة
+        window.onload = initExam;
+    </script>
+</body>
+</html>
